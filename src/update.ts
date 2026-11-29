@@ -20,7 +20,7 @@ export const update = () => {
   }
 
   const after = git(KNACK_ROOT, ["rev-parse", "HEAD"]).stdout;
-  console.log(after === before ? "knack is already up to date." : "Updated knack.");
+  console.log(after === before ? "knack is already up to date." : "Updated knack. Start a new session to use its updated skill.");
 };
 
-const KNACK_ROOT = dirname(import.meta.dirname);
+export const KNACK_ROOT = dirname(import.meta.dirname);

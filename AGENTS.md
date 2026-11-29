@@ -17,7 +17,8 @@
 
 - TypeScript that Node runs directly: no build step and no runtime npm dependencies. Use Node built-ins only. Dev-only type definitions are fine.
 - Support Mac and Linux only.
-- Reach GitHub over SSH only. No HTTPS, tokens, or `gh`.
+- git reaches GitHub over SSH only, never HTTPS.
+- Use `gh` only for pull requests, never for git operations. knack never logs `gh` in or out.
 
 ## User's Files
 
