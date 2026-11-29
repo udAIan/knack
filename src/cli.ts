@@ -42,9 +42,9 @@ const COMMANDS: Command[] = [
   { name: "remove", usage: "remove <names...>", summary: "Remove skill links from this folder", run: remove },
   { name: "check", usage: "check", summary: "Check GitHub for updates (run by the session-start hook)", run: check },
   { name: "pull", usage: "pull", summary: "Update main with the latest skills", run: pull },
-  { name: "review", usage: "review", summary: "Push your change branch and print a link to it", run: review },
-  { name: "finish", usage: "finish", summary: "Merge your change into main and push it", run: finish },
-  { name: "drop", usage: "drop", summary: "Throw away your change branch", run: drop },
+  { name: "review", usage: "review", summary: "Push your change branch and open a pull request", run: review },
+  { name: "finish", usage: "finish", summary: "Squash-merge your pull request into main", run: finish },
+  { name: "drop", usage: "drop", summary: "Close your pull request and delete the branch", run: drop },
 ];
 
 main(process.argv.slice(2));

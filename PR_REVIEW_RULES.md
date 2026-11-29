@@ -40,7 +40,8 @@ engineering mistakes, not duplicate the README.
 
 - [ ] No secrets, API keys, tokens, private keys, or personal data are committed
 - [ ] External commands such as git run with argument lists, never shell strings built from paths or user input
-- [ ] GitHub access stays SSH only: no HTTPS remotes, tokens, or `gh`
+- [ ] git reaches GitHub over SSH only: no HTTPS remotes or git credential helpers
+- [ ] `gh` is used only for pull requests, never for git operations, and knack never logs it in or out
 
 ## 2. User Files And Git
 
@@ -56,7 +57,7 @@ engineering mistakes, not duplicate the README.
 - [ ] Commands never wait for interactive input and are safe to run again
 - [ ] Hooks and background checks are fast, never hang, and stay quiet when there is nothing to report
 - [ ] Output is short and plain, readable by both agents and people; errors say what went wrong and what to do next
-- [ ] Code works on Mac and Linux using only git, ssh, and Node
+- [ ] Code works on Mac and Linux using only git, ssh, gh, and Node
 
 ## 4. Skills
 
