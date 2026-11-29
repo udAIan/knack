@@ -1,9 +1,10 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { ensureSetUp, KNACK_DIR, removeDeadLinks, syncExcludes } from "./folder.ts";
 import { git } from "./git.ts";
+import { KNACK_ROOT } from "./update.ts";
 
 // Run by the session-start hook: quick, never prompts, and its output goes to the agent.
-export const check = () => {
+export const check = async () => {
   if (!ensureSetUp()) {
     return;
   }
@@ -18,12 +19,23 @@ export const check = () => {
   // BatchMode makes ssh fail instead of asking for a passphrase, unless the user set their own ssh command.
   const sshCommand = process.env.GIT_SSH_COMMAND ?? git(KNACK_DIR, ["config", "core.sshCommand"]).stdout;
   const env = sshCommand ? process.env : { ...process.env, GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=5" };
-  const fetched = spawnSync("git", ["-C", KNACK_DIR, "fetch", "--quiet", "origin", "main"], {
-    stdio: "ignore",
-    timeout: 8000,
-    env: { ...env, GIT_TERMINAL_PROMPT: "0" },
-  });
-  if (fetched.status === 0) {
+  // The skills repo and knack's own repo are fetched at the same time, so a slow network only delays the session once.
+  const [skillsFetched, knackFetched] = await Promise.all(
+    [KNACK_DIR, KNACK_ROOT].map(
+      (dir) =>
+        new Promise<boolean>((resolve) => {
+          const fetching = spawn("git", ["-C", dir, "fetch", "--quiet", "origin", "main"], {
+            stdio: "ignore",
+            timeout: 8000,
+            env: { ...env, GIT_TERMINAL_PROMPT: "0" },
+          });
+          fetching.on("close", (code) => resolve(code === 0));
+          fetching.on("error", () => resolve(false));
+        }),
+    ),
+  );
+
+  if (skillsFetched) {
     // Each change lands on main as one squashed commit named after its pull request.
     const changes = git(KNACK_DIR, ["log", "--reverse", "--no-merges", "--format=%s", "main..origin/main"]).stdout;
     if (changes) {
@@ -32,6 +44,26 @@ export const check = () => {
         `GitHub has ${plural(titles.length, "newer change")} for this folder's skills:`,
         ...titles.map((title) => `- ${title}`),
         'Tell the user, and run "knack pull" only if they say yes.',
+      );
+    }
+  }
+
+  if (knackFetched) {
+    // knack's pull requests land as merge commits ("Merge pull request #N from …", with the title as the body) or squashed ("Title (#N)").
+    const titles = git(KNACK_ROOT, ["log", "--reverse", "--first-parent", "--format=%s%n%b%x00", "HEAD..origin/main"])
+      .stdout.split("\0")
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const [subject, title] = entry.split("\n");
+        const merged = subject.match(/^Merge pull request (#\d+) from /);
+        return merged && title ? `${title} (${merged[1]})` : subject;
+      });
+    if (titles.length > 0) {
+      lines.push(
+        "A newer version of knack is available:",
+        ...titles.map((title) => `- ${title}`),
+        'Tell the user, and run "knack update" only if they say yes.',
       );
     }
   }

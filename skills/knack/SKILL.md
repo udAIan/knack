@@ -1,6 +1,6 @@
 ---
 name: knack
-description: Use this skill only in folders set up with knack (a session-start note says so, and the skills repo is in .knack/), whenever the user wants to install, remove, create, change or delete a skill, or get newer skills. Trigger when a skill gets something wrong, the user asks to make, fix, add or update a skill, or the session-start note says newer skills are available, including follow-ups such as refining a change, reviewing or merging it, or resolving a conflict, even when the user does not mention knack. Also use it when the user asks to set up a folder with a skills repo.
+description: Use this skill only in folders set up with knack (a session-start note says so, and the skills repo is in .knack/), whenever the user wants to install, remove, create, change or delete a skill, or get newer skills. Trigger when a skill gets something wrong, the user asks to make, fix, add or update a skill, or the session-start note says newer skills or a newer knack are available, including follow-ups such as refining a change, reviewing or merging it, or resolving a conflict, even when the user does not mention knack. Also use it when the user asks to set up a folder with a skills repo.
 compatibility: Requires the knack CLI, git with SSH access to GitHub, the GitHub CLI (gh) logged in to GitHub, and Node 22.18 or newer.
 ---
 
@@ -23,6 +23,7 @@ knack keeps a folder's skills in a git repo at `.knack/`, cloned from GitHub. In
 - Run knack commands from the top of the folder.
 - When the session-start note lists newer changes on GitHub, tell the user what they are.
 - Never run `knack pull` without the user's yes, because they decide when their skills change.
+- When the note says a newer knack is available, tell the user what's new. Never run `knack update` without their yes, because they decide when their tools change.
 - Never commit to `main` in `.knack/`, because changes reach other folders only after the user reviews them.
 - Never push `main` yourself, because `knack finish` checks everything before it merges.
 - Make changes on a branch, then send them up with `knack review` and `knack finish`.

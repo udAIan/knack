@@ -7,7 +7,7 @@ Keep your agent skills in a GitHub repo, and use them in any folder with Claude 
 - A skillset is a GitHub repo of [Agent Skills](https://agentskills.io), one per folder under `skills/<name>/`. You can have as many skillsets as you like, for example one for coding and one for writing.
 - In a folder where you work, `knack setup` clones a skillset into `.knack/`. `knack install` links the skills you pick into `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex). Nothing outside the folder changes.
 - When a skill gets in your way, you change it right there and try it. `knack review` opens a pull request on GitHub, `knack finish` merges it, and your other folders get it with `knack pull`.
-- At the start of each session, a hook checks GitHub and tells the agent which newer changes are available. Nothing updates without you saying so.
+- At the start of each session, a hook checks GitHub and tells the agent which newer skills are available, and whether a newer knack is. Nothing updates without you saying so.
 
 Agents run knack most of the time. The bundled `knack` skill teaches them how.
 
@@ -27,7 +27,7 @@ sh ~/.local/share/knack/install.sh
 
 This links `knack` (and the short alias `knk`) into `~/.local/bin`, and the bundled skill into `~/.claude/skills/` and `~/.agents/skills/`. If `~/.local/bin` isn't on your PATH, the installer tells you the line to add.
 
-To update later, run `knack update`.
+The session-start note tells you when a newer knack is available. To update, run `knack update`, then start a new session to use the updated skill.
 
 ## Log in to GitHub
 
